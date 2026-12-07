@@ -42,7 +42,7 @@ Organização atual dos ficheiros e pastas do projeto:
 ```text
 /UC00614-Projeto/
 ├── 📁 static/
-│   ├── 📁 assets/          # Imagens dos veículos elétricos (.png, .webp)
+│   ├── 📁 assets/          # Imagens dos veículos elétricos (.png)
 │   └── 📄 style.css        # Folha de estilos CSS3 da plataforma
 ├── 📁 templates/
 │   ├── 📄 contactos.html   # Página de contactos e localização (Guarda)
@@ -54,4 +54,5 @@ Organização atual dos ficheiros e pastas do projeto:
 ├── 📄 app.py               # Servidor Flask, rotas, filtros e leitura/validação do XML
 ├── 📄 frota.xml            # Base de dados estruturada em XML com os registos da frota
 ├── 📄 wsgi.py              # Ficheiro que indica ao waitress que deve fazer o reverse proxy para o local host:8080
+├── 📄 run.bat              # Ficheiro para correr automaticamente o ficheiro wsgi.py, inicializando o servidor wsgi
 └── 📄 README.md            # Documentação técnica do projeto

@@ -61,7 +61,7 @@
                 <div class="bateria-fundo">
                   <!-- O atributo style mantém-se aqui porque o Jinja2 só processa variáveis dentro dos templates HTML -->
                   <div
-                    class="bateria-nivel"style="width:{{ veiculo.bateria }}%; background-color: {% if veiculo.bateria > 50 %}#16a34a{% elif veiculo.bateria > 20 %}#ea580c{% else %}#dc2626{% endif %};"
+                    class="bateria-nivel" style="width:{{ veiculo.bateria }}%; background-color: {% if veiculo.bateria > 50 %}#16a34a{% elif veiculo.bateria > 20 %}#ea580c{% else %}#dc2626{% endif %};"
                   >
                     {{ veiculo.bateria }}%
                   </div>

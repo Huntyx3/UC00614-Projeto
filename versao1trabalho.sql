@@ -5,8 +5,8 @@ DEFAULT COLLATE utf8mb4_unicode_ci;
 use db_ecofrota;
 
 create table marca(
- id_marca TINYINT unsigned primary key auto_increment,
- nome_marca VARCHAR(20) not null
+    id_marca TINYINT unsigned primary key auto_increment,
+    nome_marca VARCHAR(20) not null
 );
 
 CREATE TABLE modelo (
@@ -22,9 +22,9 @@ CREATE TABLE modelo (
     comprimento SMALLINT unsigned not null,
     largura SMALLINT unsigned not null,
     FOREIGN KEY (id_marca) REFERENCES marca(id_marca) on delete set null
-    );
+);
     
-  CREATE TABLE veiculo (
+CREATE TABLE veiculo (
     id_veiculo SMALLINT unsigned primary key AUTO_INCREMENT,
     id_modelo SMALLINT unsigned,
     cor ENUM('Branco', 'Preto', 'Cinzento', 'Vermelho', 'Azul', 'Verde', 'Turquesa') NOT NULL,
@@ -36,15 +36,15 @@ CREATE TABLE modelo (
     FOREIGN KEY (id_modelo) REFERENCES modelo(id_modelo) on delete set null,
     CHECK (bateria BETWEEN 0 AND 100),
     CHECK (bateria_saude BETWEEN 0 AND 100)
-    );
+);
     
- CREATE TABLE posto_carregamento (
+CREATE TABLE posto_carregamento (
     id_posto_carregamento TINYINT unsigned primary key AUTO_INCREMENT,
     ritmo_carregamento SMALLINT unsigned NOT NULL,
     estado ENUM('Disponível', 'Ocupado', 'Manutenção') DEFAULT 'Disponível'
-    );
+);
     
-    CREATE TABLE carregamento (
+CREATE TABLE carregamento (
     id_carregamento INT unsigned PRIMARY KEY AUTO_INCREMENT,
     id_veiculo SMALLINT unsigned,
     id_posto_carregamento TINYINT unsigned,
@@ -58,7 +58,7 @@ CREATE TABLE modelo (
 	CHECK (bateria_inicial BETWEEN 0 AND 100),
 	CHECK (bateria_final BETWEEN 0 AND 100),
 	CHECK (data_fim > data_inicio)
-	);
+);
     
 INSERT INTO marca (nome_marca) VALUES
     ('Tesla'),
@@ -70,9 +70,10 @@ INSERT INTO marca (nome_marca) VALUES
     ('Peugeot'),
     ('BMW'),
     ('Polestar'),
-    ('Audi');
- 
- INSERT INTO modelo (
+    ('Audi')
+;
+
+INSERT INTO modelo (
     id_marca,
     nome_modelo,
     ano_lancamento,
@@ -93,7 +94,8 @@ INSERT INTO marca (nome_marca) VALUES
     (7, 'e-208', 2019, 5, 5, 340, 100, 1455, 405, 174),
     (8, 'i4', 2021, 5, 5, 590, 250, 2050, 478, 185),
     (9, '2', 2020, 5, 5, 470, 170, 1990, 460, 186),
-    (10, 'Q4 e-tron', 2021, 5, 5, 510, 150, 2125, 459, 186);
+    (10, 'Q4 e-tron', 2021, 5, 5, 510, 150, 2125, 459, 186)
+;
     
 INSERT INTO veiculo (
     id_modelo,
@@ -113,10 +115,10 @@ INSERT INTO veiculo (
     (7, 'Cinzento', 'Disponível', 100, 97, 'AG07EC', 'peugeot-e_208-cinza.png'),
     (8, 'Preto', 'Manutenção', 30, 95, 'AH08EC', 'bmw-i4-preto.png'),
     (9, 'Branco', 'Em carregamento', 5, 98, 'AI09EC', 'polestar-2-branco.png'),
-    (10, 'Verde', 'Disponível', 75, 100, 'AJ10EC', 'audi-q4_e_tron-verde.png');
- 
- 
- INSERT INTO posto_carregamento (
+    (10, 'Verde', 'Disponível', 75, 100, 'AJ10EC', 'audi-q4_e_tron-verde.png')
+;
+
+INSERT INTO posto_carregamento (
     ritmo_carregamento,
     estado
 ) VALUES
@@ -149,4 +151,5 @@ INSERT INTO carregamento (
     (5, 5, '2026-12-06 10:10:00', '2026-12-06 10:34:00', 28, 90, 40),
     (10, 8, '2026-12-06 16:20:00', '2026-12-06 16:47:00', 17, 75, 45),
     (4, 1, '2026-12-07 15:27:00', NULL, 10, NULL, NULL),
-    (9, 2, '2026-12-07 15:28:00', NULL, 2, NULL, NULL);
+    (9, 2, '2026-12-07 15:28:00', NULL, 2, NULL, NULL)
+;
