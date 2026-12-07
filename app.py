@@ -1,5 +1,24 @@
 from flask import Flask, render_template, request
 import xml.etree.ElementTree as ET
+import mysql.connector
+import os
+import unicodedata
+
+def query(sql, params=None):
+    conn = mysql.connector.connect(
+        host="localhost",
+        user="root",
+        password="",
+        database="db_ecofrota"
+    )
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(sql, params or ())
+    resultados = cursor.fetchall() if cursor.with_rows else []
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    return resultados
 
 def lerXML(ficheiro):
     tree = ET.parse(ficheiro)
@@ -36,15 +55,18 @@ def lerXML(ficheiro):
 
     return veiculos
 
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+DB_PATH = os.path.join(BASE_DIR, 'ecofrota.db')
+
 # render_template gerar o html baseado no template
-app = Flask(__name__, template_folder="templates")
+app = Flask(__name__, static_folder = os.path.join(BASE_DIR, "static"), template_folder = os.path.join(BASE_DIR, "templates"))
 @app.route("/")
 def index ():
     return render_template('index.html')
 
 @app.route("/frota")
 def frota ():
-    veiculos = lerXML("frota.xml")
+    veiculos = lerXML(os.path.join(BASE_DIR, "frota.xml"))
 
     # obter texto no input field "pesquisa"
     pesquisa = request.args.get('pesquisa', "").lower().split()
@@ -78,8 +100,6 @@ def frota ():
 @app.route("/contactos")
 def contactos ():
     return render_template('contactos.html')
-
-
 
 if __name__ == '__main__':
     app.run(debug=True)
