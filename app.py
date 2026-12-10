@@ -4,6 +4,7 @@ import mysql.connector
 from mysql.connector import Error
 import os
 import unicodedata
+from credenciais import ROOT, ROOT_PW
 
 
 def get_connect(user, password):
@@ -15,7 +16,7 @@ def get_connect(user, password):
     )
 
 def query(sql, params=None):
-    conn = get_connect("root", "")
+    conn = get_connect(ROOT, ROOT_PW)
     #cursor = conn.cursor(dictionary=True)
     with conn.cursor(dictionary=True) as cursor:
         cursor.execute(sql, params or ())
@@ -27,7 +28,7 @@ def query(sql, params=None):
     return resultados
 
 def insert(tableName, cols, values):
-    conn = get_connect("root", "")
+    conn = get_connect(ROOT, ROOT_PW)
     try:
         with conn.cursor() as cursor:
             placeholders = ",".join(" %s" for _ in values)
