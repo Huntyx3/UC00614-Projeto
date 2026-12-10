@@ -5,6 +5,7 @@ from mysql.connector import Error
 import os
 import unicodedata
 
+
 def get_connect(user, password):
     return mysql.connector.connect(
         host="localhost",
@@ -90,11 +91,55 @@ def index ():
 
 @app.route("/frota")
 def frota ():
-    veiculos = lerXML(os.path.join(BASE_DIR, "frota.xml"))
-
-    # obter texto no input field "pesquisa"
+      # obter texto no input field "pesquisa"
     pesquisa = request.args.get('pesquisa', "").lower().split()
     disponivelFiltro = request.args.get("disponiveis")
+    
+
+    sql = """
+        SELECT
+            v.id_veiculo,
+            ma.nome_marca AS marca,
+            mo.nome_modelo AS modelo,
+            mo.autonomia,
+            mo.potencia,
+            v.cor,
+            v.disponibilidade,
+            v.bateria,
+            v.bateria_saude,
+            v.matricula,
+            v.imagem
+            FROM veiculo v
+            INNER JOIN modelo mo
+            ON v.id_modelo = mo.id_modelo
+            INNER JOIN marca ma
+            ON mo.id_marca = ma.id_marca
+        """
+
+    condicoes = []
+    valores = []
+ 
+    for palavra in pesquisa:
+        condicoes.append(
+            "LOWER(CONCAT(ma.nome_marca, ' ', mo.nome_modelo)) LIKE %s"
+        )
+        valores.append("%" + palavra + "%")
+ 
+    if disponivelFiltro:
+            condicoes.append("v.disponibilidade = %s")
+            valores.append("Disponível")
+ 
+    if condicoes:
+        sql += " WHERE " + " AND ".join(condicoes)
+ 
+    sql += " ORDER BY v.id_veiculo"
+ 
+    veiculos = query(sql, tuple(valores))
+
+ 
+
+
+
 
     if pesquisa or disponivelFiltro:
         veiculos = [
@@ -125,9 +170,7 @@ def frota ():
 def contactos ():
     return render_template('contactos.html')
 
-query("Select * from veiculo")
 
-"""
 if __name__ == '__main__':
     app.run(debug=True)
-"""
+
