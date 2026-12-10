@@ -31,7 +31,7 @@ CREATE TABLE veiculo (
     disponibilidade ENUM('Disponível', 'Alugado', 'Manutenção', 'Em carregamento') DEFAULT 'Disponível' NOT NULL,
     bateria TINYINT unsigned NOT NULL,
     bateria_saude TINYINT unsigned,
-    matricula CHAR(6) NOT NULL,
+    matricula CHAR(6) UNIQUE NOT NULL,
     imagem VARCHAR(30),
     FOREIGN KEY (id_modelo) REFERENCES modelo(id_modelo) on delete set null,
     CHECK (bateria BETWEEN 0 AND 100),
