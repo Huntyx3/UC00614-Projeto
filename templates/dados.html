@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EcoRent - Administração</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <nav>
+      <a href="/">Início</a>
+      <a href="/frota">Frota</a>
+      <a href="/contactos">Contactos</a>
+      <a href="/admin" class="link-ativo">Admin</a>
+      <a href="/admin/logout" class="link-sair">Sair</a>
+      <span class="logo">EcoRent</span>
+    </nav>
+    <form action="/dados" method="GET">
+      <label for="tabela">Tabela:</label>
+      <select id="tabela" name="tabela" required>
+        <option value="">Selecione uma tabela</option>
+        {% for row in tabelas %} {% for value in row.values() %}
+        <option value="{{ value }}"
+          {% if request.args.get('tabela') == value %} selected {% endif %}
+          >
+          {{ value }}
+        </option>
+        {% endfor %} {% endfor %}
+      </select>
+      <button type="submit">Selecionar</button>
+      {% if resultados %}
+        <select id="id" name="id" required>
+          <option value="">Selecione um id</option>
+          {% for row in resultados %} {% for column, value in row.items() %}
+          {% if column == row.keys()[0] %}
+          <option value="{{ value }}"
+            {% if request.args.get('tabela') == value %} selected {% endif %}
+            >
+            {{ value }}
+          </option>
+          {% endif %}
+          {% endfor %} {% endfor %}
+        </select>
+        <button type="submit">Selecionar</button>
+      {% endif %}
+    </form>
+    {% if resultados %}
+      {% for column, value in resultados[0].items() %}
+      <label for="{{column}}">{{ column }}</label>
+      <input
+        type="text"
+        id="{{column}}"
+        name="{{column}}"
+        value="{{ request.args.get('column', '') }}"
+      />
+      {% endfor %}
+    {% endif%}
+  </body>
+</html>

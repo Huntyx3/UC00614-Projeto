@@ -16,19 +16,22 @@ def get_connect(user, password):
     )
 
 def query(sql, params=None):
+    resultados = []
     conn = get_connect(ROOT, ROOT_PW)
-    #cursor = conn.cursor(dictionary=True)
-    with conn.cursor(dictionary=True) as cursor:
-        cursor.execute(sql, params or ())
-        resultados = cursor.fetchall() if cursor.with_rows else []
-        conn.commit()
+    try:
+        with conn.cursor(dictionary=True) as cursor:
+            cursor.execute(sql, params or ())
+            resultados = cursor.fetchall() if cursor.with_rows else []
+            conn.commit()
+    except Error as e:
+        print(f"Erro ao inserir os dados: {e}")
+    finally:
+        conn.close()
     #cursor.close()
-    conn.close()
-
     return resultados
 
 def insert(tableName, cols, values):
-    conn = get_connect(ROOT, ROOT_PW)
+    conn = get_connect("ROOT", ROOT_PW)
     try:
         with conn.cursor() as cursor:
             placeholders = ",".join(" %s" for _ in values)
@@ -156,6 +159,13 @@ def admin():
     """)
     return render_template("admin.html", frota=veiculos)
 
+@app.route("/dados")
+def dados():
+    tabelas = query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'db_ecofrota'")
+    tabela = request.args.get('tabela', '')
+    resultados = query(f"SELECT * FROM {tabela}")
+
+    return render_template("dados.html", tabelas = tabelas, resultados = resultados )
 
 if __name__ == '__main__':
     app.run(debug=True)
