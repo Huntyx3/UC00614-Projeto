@@ -137,39 +137,24 @@ def frota ():
  
     veiculos = query(sql, tuple(valores))
 
- 
-
-
-
-
-    if pesquisa or disponivelFiltro:
-        veiculos = [
-            v for v in veiculos
-                if 
-                # Se todas as palavras que compõem a lista pesquisa fazem parte da string obtida juntando marca e modelo.
-                # Se pesquisa = [] (caixa de texto "pesquisa" vazia ou só com whitespace), a função all() returns True
-                all(palavra in v["marca"].lower() + v["modelo"].lower() for palavra in pesquisa)
-                and
-                # Se checkbox não marcada, é verdade para todos os veículos
-                # Se checkbox marcada, veículo tem de estar disponível
-                (not disponivelFiltro or v["disponibilidade"].lower() == "disponível")
-        ]
-        
-        """ 
-        veiculosFiltro = []
-        for v in veiculos:
-            if (not disponivelFiltro or v["disponibilidade"].lower() == "disponível"):
-                veiculoTexto = v["marca"].lower() + v["modelo"].lower()
-                if all(palavra in veiculoTexto for palavra in pesquisa):
-                    veiculosFiltro.append(v)
-        veiculos = veiculosFiltro
-        """
 
     return render_template('frota.html', frota = veiculos)
 
 @app.route("/contactos")
 def contactos ():
     return render_template('contactos.html')
+
+@app.route("/admin")
+def admin():
+    veiculos = query("""
+        SELECT v.id_veiculo, ma.nome_marca AS marca, mo.nome_modelo AS modelo,
+               mo.autonomia, v.matricula, v.disponibilidade, v.bateria, v.imagem
+        FROM veiculo v
+        JOIN modelo mo ON mo.id_modelo = v.id_modelo
+        JOIN marca  ma ON ma.id_marca  = mo.id_marca
+        ORDER BY v.id_veiculo
+    """)
+    return render_template("admin.html", frota=veiculos)
 
 
 if __name__ == '__main__':

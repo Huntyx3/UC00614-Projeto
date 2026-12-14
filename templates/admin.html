@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EcoRent - Administração</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <nav>
+      <a href="/">Início</a>
+      <a href="/frota">Frota</a>
+      <a href="/contactos">Contactos</a>
+      <a href="/admin" class="link-ativo">Admin</a>
+      <a href="/admin/logout" class="link-sair">Sair</a>
+      <span class="logo">EcoRent</span>
+    </nav>
+
+    <main>
+      <div class="admin-topo">
+        <h1>Gestão da Frota</h1>
+        <a href="/admin/veiculo/novo" class="btn-primario">+ Adicionar Veículo</a>
+      </div>
+
+      <form action="/admin" method="GET" class="barra-pesquisa">
+        <label for="pesquisa"><strong>Filtrar Frota:</strong></label>
+        <input
+          type="text"
+          id="pesquisa"
+          name="pesquisa"
+          placeholder="Pesquisar por marca ou modelo (ex: Tesla, Leaf)..."
+          value="{{ request.args.get('pesquisa', '') }}"
+        />
+        <label class="filtro-checkbox">
+          <input
+            type="checkbox"
+            name="disponiveis"
+            value="sim"
+            {% if request.args.get('disponiveis') %}checked{% endif %}
+          />
+          Apenas disponíveis
+        </label>
+        <button type="submit">Pesquisar</button>
+        <a href="/admin" class="btn-limpar">Limpar</a>
+      </form>
+
+      {% if frota %}
+      <div class="frota-grid">
+        {% for veiculo in frota %}
+          <div class="cartao-veiculo">
+            {% if veiculo.imagem %}
+              <img
+                src="{{ url_for('static', filename='assets/' + veiculo.imagem) }}"
+                alt="{{ veiculo.marca }} {{ veiculo.modelo }}"
+                class="cartao-imagem"
+              />
+            {% endif %}
+
+            <h3>{{ veiculo.marca }} {{ veiculo.modelo }}</h3>
+            <p><strong>ID do Veículo:</strong> EV-{{ '%03d'|format(veiculo.id_veiculo) }}</p>
+            <p><strong>Matrícula:</strong> {{ veiculo.matricula }}</p>
+            <p><strong>Autonomia:</strong> {{ veiculo.autonomia }} km</p>
+            <p><strong>Disponibilidade:</strong> {{ veiculo.disponibilidade }}</p>
+
+            <div>
+              <strong>Estado da Bateria:</strong>
+              <span>{{ veiculo.bateria }}%</span>
+              <div class="bateria-fundo">
+                <div
+                  class="bateria-nivel"
+                  style="width:{{ veiculo.bateria }}%; background-color: {% if veiculo.bateria > 50 %}#16a34a{% elif veiculo.bateria > 20 %}#ea580c{% else %}#dc2626{% endif %};"
+                >
+                  {{ veiculo.bateria }}%
+                </div>
+              </div>
+            </div>
+
+            <div class="acoes-cartao">
+              <a href="/admin/veiculo/{{ veiculo.id_veiculo }}/editar" class="btn-editar">
+                Editar
+              </a>
+              <form
+                method="POST"
+                action="/admin/veiculo/{{ veiculo.id_veiculo }}/excluir"
+                onsubmit="return confirm('Eliminar o veículo {{ veiculo.marca }} {{ veiculo.modelo }}? Esta ação não pode ser desfeita.');"
+              >
+                <button type="submit" class="btn-excluir">Excluir</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="sem-resultados">Nenhum veículo encontrado com os critérios pesquisados.</p>
+      {% endif %}
+    </main>
+
+    <footer>
+      <div class="footer-conteudo">
+        <div class="footer-newsletter">
+          <h3>ASSINE A NOSSA NEWSLETTER</h3>
+          <form class="newsletter-form" onsubmit="event.preventDefault();">
+            <input type="email" placeholder="Introduza o seu email..." required />
+            <button type="submit">ASSINAR</button>
+          </form>
+        </div>
+
+        <div class="footer-links">
+          <h3>ÚTEIS</h3>
+          <ul>
+            <li><a href="/">Página Inicial</a></li>
+            <li><a href="/frota">Catálogo de Viaturas</a></li>
+            <li><a href="/contactos">Contactos e Localização</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        &copy; 2026 EcoRent - Todos os direitos reservados.
+      </div>
+    </footer>
+  </body>
+</html>
