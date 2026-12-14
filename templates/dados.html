@@ -20,7 +20,7 @@
     </nav>
     <form action="/dados" method="GET">
       <label for="tabela">Tabela:</label>
-      <select id="tabela" name="tabela" required>
+      <select id="tabela" name="tabela" onchange="this.form.submit()" required>
         <option value="">Selecione uma tabela</option>
         {% for row in tabelas %} {% for value in row.values() %}
         <option value="{{ value }}"
@@ -30,33 +30,41 @@
         </option>
         {% endfor %} {% endfor %}
       </select>
-      <button type="submit">Selecionar</button>
       {% if resultados %}
-        <select id="id" name="id" required>
+        <select id="id" name="id" onchange="this.form.submit()" required >
           <option value="">Selecione um id</option>
-          {% for row in resultados %} {% for column, value in row.items() %}
-          {% if column == row.keys()[0] %}
-          <option value="{{ value }}"
-            {% if request.args.get('tabela') == value %} selected {% endif %}
-            >
-            {{ value }}
-          </option>
-          {% endif %}
-          {% endfor %} {% endfor %}
+          {% for row in resultados %}
+            <option value="{{ row['id'] }}"
+              {% if request.args.get('id') == row['id']|string %} selected {% endif %}
+              >
+              {{ row['id'] }}
+            </option>
+          {% endfor %}
+            <option value="novo" {% if request.args.get('id') == 'novo' %} selected {% endif %}>Adicionar novo</option>
         </select>
-        <button type="submit">Selecionar</button>
       {% endif %}
     </form>
-    {% if resultados %}
-      {% for column, value in resultados[0].items() %}
+    {% if id == "novo" and resultados %}
+      {% for key in resultados[0].keys() %}
+      <label for="{{key}}">{{ key }}</label>
+      <input
+        type="text"
+        id="{{ key }}"
+        name="{{ key }}"
+        value="{{ request.args.get('id', '') }}"
+      />
+      {% endfor %}
+    {% endif %}
+    {% for row in resultados_filtrados %}
+      {% for column, value in row.items() %}
       <label for="{{column}}">{{ column }}</label>
       <input
         type="text"
         id="{{column}}"
         name="{{column}}"
-        value="{{ request.args.get('column', '') }}"
+        value="{{ row[column] }}"
       />
       {% endfor %}
-    {% endif%}
+    {% endfor %}
   </body>
 </html>

@@ -164,8 +164,12 @@ def dados():
     tabelas = query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'db_ecofrota'")
     tabela = request.args.get('tabela', '')
     resultados = query(f"SELECT * FROM {tabela}")
+    id = request.args.get('id', '')
+    resultados_filtrados = query(f"SELECT * FROM {tabela} WHERE id = {id}")
 
-    return render_template("dados.html", tabelas = tabelas, resultados = resultados )
+    return render_template("dados.html", tabelas = tabelas, resultados = resultados, resultados_filtrados = resultados_filtrados )
+
+print(query("SELECT * FROM veiculo"))
 
 if __name__ == '__main__':
     app.run(debug=True)

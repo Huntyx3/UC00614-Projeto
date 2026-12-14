@@ -1,3 +1,4 @@
+DROP DATABASE db_ecofrota;
 CREATE DATABASE IF NOT EXISTS db_ecofrota
 DEFAULT CHARACTER SET utf8mb4
 DEFAULT COLLATE utf8mb4_unicode_ci;
@@ -5,12 +6,12 @@ DEFAULT COLLATE utf8mb4_unicode_ci;
 use db_ecofrota;
 
 create table marca(
-    id_marca TINYINT unsigned primary key auto_increment,
+    id TINYINT unsigned primary key auto_increment,
     nome_marca VARCHAR(20) not null
 );
 
 CREATE TABLE modelo (
-    id_modelo SMALLINT unsigned primary key auto_increment,
+    id SMALLINT unsigned primary key auto_increment,
     id_marca TINYINT unsigned,
     nome_modelo VARCHAR(50) not null,
     ano_lancamento YEAR not null,
@@ -21,31 +22,31 @@ CREATE TABLE modelo (
     peso SMALLINT unsigned not null,
     comprimento SMALLINT unsigned not null,
     largura SMALLINT unsigned not null,
-    FOREIGN KEY (id_marca) REFERENCES marca(id_marca) on delete set null
+    FOREIGN KEY (id_marca) REFERENCES marca(id) on delete set null
 );
     
 CREATE TABLE veiculo (
-    id_veiculo SMALLINT unsigned primary key AUTO_INCREMENT,
+    id SMALLINT unsigned primary key AUTO_INCREMENT,
     id_modelo SMALLINT unsigned,
     cor ENUM('Branco', 'Preto', 'Cinzento', 'Vermelho', 'Azul', 'Verde', 'Turquesa') NOT NULL,
     disponibilidade ENUM('Disponível', 'Alugado', 'Manutenção', 'Em carregamento') DEFAULT 'Disponível' NOT NULL,
     bateria TINYINT unsigned NOT NULL,
     bateria_saude TINYINT unsigned,
-    matricula CHAR(6) UNIQUE NOT NULL UNIQUE,
+    matricula CHAR(6) UNIQUE NOT NULL,
     imagem VARCHAR(30),
-    FOREIGN KEY (id_modelo) REFERENCES modelo(id_modelo) on delete set null,
+    FOREIGN KEY (id_modelo) REFERENCES modelo(id) on delete set null,
     CHECK (bateria BETWEEN 0 AND 100),
     CHECK (bateria_saude BETWEEN 0 AND 100)
 );
     
 CREATE TABLE posto_carregamento (
-    id_posto_carregamento TINYINT unsigned primary key AUTO_INCREMENT,
+    id TINYINT unsigned primary key AUTO_INCREMENT,
     ritmo_carregamento SMALLINT unsigned NOT NULL,
     estado ENUM('Disponível', 'Ocupado', 'Manutenção') DEFAULT 'Disponível'
 );
     
 CREATE TABLE carregamento (
-    id_carregamento INT unsigned PRIMARY KEY AUTO_INCREMENT,
+    id INT unsigned PRIMARY KEY AUTO_INCREMENT,
     id_veiculo SMALLINT unsigned,
     id_posto_carregamento TINYINT unsigned,
     data_inicio DATETIME NOT NULL,
@@ -53,8 +54,8 @@ CREATE TABLE carregamento (
     bateria_inicial TINYINT unsigned NOT NULL,
     bateria_final TINYINT unsigned,
     energia_carregada SMALLINT unsigned,
-    FOREIGN KEY (id_veiculo) REFERENCES veiculo(id_veiculo) on delete set null,
-	FOREIGN KEY (id_posto_carregamento) REFERENCES posto_carregamento(id_posto_carregamento) on delete set null,
+    FOREIGN KEY (id_veiculo) REFERENCES veiculo(id) on delete set null,
+	FOREIGN KEY (id_posto_carregamento) REFERENCES posto_carregamento(id) on delete set null,
 	CHECK (bateria_inicial BETWEEN 0 AND 100),
 	CHECK (bateria_final BETWEEN 0 AND 100),
 	CHECK (data_fim > data_inicio)
