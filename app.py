@@ -167,7 +167,7 @@ def dados():
     id = request.args.get('id', '')
     resultados_filtrados = query(f"SELECT * FROM {tabela} WHERE id = {id}")
 
-    return render_template("dados.html", tabelas = tabelas, resultados = resultados, resultados_filtrados = resultados_filtrados )
+    return render_template("dados.html", tabelas = tabelas, resultados = resultados, resultados_filtrados = resultados_filtrados, id = id )
 
 print(query("SELECT * FROM veiculo"))
 
