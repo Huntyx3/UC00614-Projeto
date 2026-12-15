@@ -102,7 +102,7 @@ def frota ():
 
     sql = """
         SELECT
-            v.id_veiculo,
+            v.id,
             ma.nome_marca AS marca,
             mo.nome_modelo AS modelo,
             mo.autonomia,
@@ -115,9 +115,9 @@ def frota ():
             v.imagem
             FROM veiculo v
             INNER JOIN modelo mo
-            ON v.id_modelo = mo.id_modelo
+            ON v.id_modelo = mo.id
             INNER JOIN marca ma
-            ON mo.id_marca = ma.id_marca
+            ON mo.id_marca = ma.id
         """
 
     condicoes = []
@@ -136,7 +136,7 @@ def frota ():
     if condicoes:
         sql += " WHERE " + " AND ".join(condicoes)
  
-    sql += " ORDER BY v.id_veiculo"
+    sql += " ORDER BY v.id"
  
     veiculos = query(sql, tuple(valores))
 
@@ -150,26 +150,31 @@ def contactos ():
 @app.route("/admin")
 def admin():
     veiculos = query("""
-        SELECT v.id_veiculo, ma.nome_marca AS marca, mo.nome_modelo AS modelo,
+        SELECT v.id, ma.nome_marca AS marca, mo.nome_modelo AS modelo,
                mo.autonomia, v.matricula, v.disponibilidade, v.bateria, v.imagem
         FROM veiculo v
-        JOIN modelo mo ON mo.id_modelo = v.id_modelo
-        JOIN marca  ma ON ma.id_marca  = mo.id_marca
-        ORDER BY v.id_veiculo
+        JOIN modelo mo ON mo.id = v.id_modelo
+        JOIN marca  ma ON ma.id = mo.id_marca
+        ORDER BY v.id
     """)
     return render_template("admin.html", frota=veiculos)
 
 @app.route("/dados")
 def dados():
     tabelas = query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'db_ecofrota'")
-    tabela = request.args.get('tabela', '')
-    resultados = query(f"SELECT * FROM {tabela}")
-    id = request.args.get('id', '')
-    resultados_filtrados = query(f"SELECT * FROM {tabela} WHERE id = {id}")
+    tabela = request.args.get('tabelaSel', '')
+    template = query(f"SELECT * FROM {tabela} LIMIT 1")
+    id = request.args.get('idSel', '')
+    idsExistentes = query(f"SELECT id from {tabela} ORDER BY id")
+    resultados = query(f"SELECT * FROM {tabela} WHERE id = {id}")
 
-    return render_template("dados.html", tabelas = tabelas, resultados = resultados, resultados_filtrados = resultados_filtrados, id = id )
+    return render_template("dados.html", tabelas = tabelas, template = template,
+        resultados = resultados, idsExistentes = idsExistentes)
 
-print(query("SELECT * FROM veiculo"))
+@app.route("/inserir")
+def inserir():
+    dados = request.form.items()
+    return render_template("inserir.html")
 
 if __name__ == '__main__':
     app.run(debug=True)

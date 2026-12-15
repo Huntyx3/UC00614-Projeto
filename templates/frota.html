@@ -46,7 +46,7 @@
                 class="cartao-imagem">
             {% endif %}
             <h3>{{ veiculo.marca }} {{ veiculo.modelo }}</h3>
-            <p><strong>ID do Veículo:</strong> EV-{{ '%03d'|format(veiculo.id_veiculo) }}</p>
+            <p><strong>ID do Veículo:</strong> EV-{{ '%03d'|format(veiculo.id) }}</p>
             <strong>Autonomia:</strong>
             {% if veiculo.autonomia is number %}
               <span>{{ veiculo.autonomia }} km</span>
