@@ -63,7 +63,7 @@ As credenciais de ligação ao MySQL estão em `credenciais.py`.
 | `/inserir` | POST | Inserir novo registo na tabela selecionada |
 | `/atualizar` | POST | Atualizar registo existente pelo `id` |
 | `/importar_xml` | POST | Ler ficheiro XML e inserir/atualizar dados no MySQL |
-| `/exportar_xml` | GET | Consultar a BD e descarregar ficheiro XML atualizado (`frota.xml`) |
+| `/exportar_xml` | GET | Consultar a BD e descarregar ficheiro XML atualizado (mesmo formato de `static/xml/dados_exemplo.xml`) |
 | `/admin/logout` | GET | Redirecionar para a página inicial |
 
 As consultas de leitura usam `SELECT` com `JOIN` e filtros SQL parametrizados (`WHERE`/`LIKE` com `%s`).
@@ -74,8 +74,7 @@ As consultas de leitura usam `SELECT` com `JOIN` e filtros SQL parametrizados (`
 
 - **Importação:** `POST /importar_xml` lê um ficheiro XML com `ElementTree`, cria/atualiza marcas, modelos e veículos (identificando o veículo pela matrícula) e converte estados antigos de disponibilidade para os valores do `ENUM`.
 - **Exportação:** `GET /exportar_xml` consulta `veiculo`, `modelo` e `marca` através de `JOIN`, gera o XML com `ElementTree` e devolve o download do ficheiro.
-- **Exemplo de estrutura:** `static/xml/dados_exemplo.xml`.
-- O ficheiro `frota.xml` na raiz contém um exemplo no mesmo formato completo.
+- **Ficheiro de exemplo:** `static/xml/dados_exemplo.xml` (exemplo no mesmo formato completo usado na importação/exportação).
 
 ---
 
@@ -119,5 +118,5 @@ As consultas de leitura usam `SELECT` com `JOIN` e filtros SQL parametrizados (`
 
 | Versão | Data | Descrição / Alterações Efetuadas |
 | :--- | :--- | :--- |
-| **v1.0.0** | 2026-11-25 | Plataforma web inicial: leitura do `frota.xml`, página inicial, catálogo com filtros e contactos. |
+| **v1.0.0** | 2026-11-25 | Plataforma web inicial: leitura do ficheiro XML de exemplo (`static/xml/dados_exemplo.xml`), página inicial, catálogo com filtros e contactos. |
 | **v2.0.0** | 2026-12-15 | Integração com MySQL: modelo relacional com 5 tabelas, script `basedados.sql`, pesquisa SQL parametrizada, gestão de dados (`/dados`), administração (`/admin`), importação XML → MySQL e exportação MySQL → XML. |
