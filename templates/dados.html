@@ -46,6 +46,7 @@
     </form>
     {% if request.args.get('idSel') == "novo" %}
       <form action="/inserir" method="POST">
+        <input type="hidden" name="tabelaSel" value="{{ request.args.get('tabelaSel') }}" />
         {% for column in template[0].keys() %}
           <label for="{{ column }}">{{ column }}</label>
           <input

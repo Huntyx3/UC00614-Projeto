@@ -19,7 +19,7 @@
     <main>
       <div class="admin-topo">
         <h1>Gestão da Frota</h1>
-        <a href="/admin/veiculo/novo" class="btn-primario">+ Adicionar Veículo</a>
+        <a href="/dados?tabelaSel=veiculo&idSel=novo" class="btn-primario">+ Adicionar Veículo</a>
       </div>
 
       <form action="/admin" method="GET" class="barra-pesquisa">
@@ -57,7 +57,7 @@
             {% endif %}
 
             <h3>{{ veiculo.marca }} {{ veiculo.modelo }}</h3>
-            <p><strong>ID do Veículo:</strong> EV-{{ '%03d'|format(veiculo.id_veiculo) }}</p>
+            <p><strong>ID do Veículo:</strong> EV-{{ '%03d'|format(veiculo.id) }}</p>
             <p><strong>Matrícula:</strong> {{ veiculo.matricula }}</p>
             <p><strong>Autonomia:</strong> {{ veiculo.autonomia }} km</p>
             <p><strong>Disponibilidade:</strong> {{ veiculo.disponibilidade }}</p>
@@ -76,16 +76,9 @@
             </div>
 
             <div class="acoes-cartao">
-              <a href="/admin/veiculo/{{ veiculo.id_veiculo }}/editar" class="btn-editar">
+              <a href="/dados?tabelaSel=veiculo&idSel={{ veiculo.id }}" class="btn-editar">
                 Editar
               </a>
-              <form
-                method="POST"
-                action="/admin/veiculo/{{ veiculo.id_veiculo }}/excluir"
-                onsubmit="return confirm('Eliminar o veículo {{ veiculo.marca }} {{ veiculo.modelo }}? Esta ação não pode ser desfeita.');"
-              >
-                <button type="submit" class="btn-excluir">Excluir</button>
-              </form>
             </div>
           </div>
         {% endfor %}

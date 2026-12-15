@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 import xml.etree.ElementTree as ET
 import mysql.connector
 from mysql.connector import Error
@@ -159,22 +159,77 @@ def admin():
     """)
     return render_template("admin.html", frota=veiculos)
 
+def tabela_valida(tabela):
+    return bool(query(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema = 'db_ecofrota' AND table_name = %s",
+        (tabela,),
+    ))
+
+def colunas_tabela(tabela):
+    return [list(linha.values())[0] for linha in query(f"SHOW COLUMNS FROM `{tabela}`")]
+
 @app.route("/dados")
 def dados():
     tabelas = query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'db_ecofrota'")
     tabela = request.args.get('tabelaSel', '')
-    template = query(f"SELECT * FROM {tabela} LIMIT 1")
-    id = request.args.get('idSel', '')
-    idsExistentes = query(f"SELECT id from {tabela} ORDER BY id")
-    resultados = query(f"SELECT * FROM {tabela} WHERE id = {id}")
+    template = []
+    idsExistentes = []
+    resultados = []
+
+    if tabela_valida(tabela):
+        template = query(f"SELECT * FROM `{tabela}` LIMIT 1")
+        id = request.args.get('idSel', '')
+        idsExistentes = query(f"SELECT id FROM `{tabela}` ORDER BY id")
+        if id.isdigit():
+            resultados = query(f"SELECT * FROM `{tabela}` WHERE id = %s", (id,))
 
     return render_template("dados.html", tabelas = tabelas, template = template,
         resultados = resultados, idsExistentes = idsExistentes)
 
-@app.route("/inserir")
+@app.route("/inserir", methods=["POST"])
 def inserir():
-    dados = request.form.items()
-    return render_template("inserir.html")
+    tabela = request.form.get("tabelaSel", "")
+    if not tabela_valida(tabela):
+        return redirect("/dados")
+
+    nomes = []
+    valores = []
+    for coluna in colunas_tabela(tabela):
+        if coluna == "id":
+            continue
+        valor = request.form.get(coluna, "").strip()
+        if valor == "":
+            continue
+        nomes.append(f"`{coluna}`")
+        valores.append(valor)
+
+    if nomes:
+        placeholders = ",".join(["%s"] * len(valores))
+        query(f"INSERT INTO `{tabela}` ({','.join(nomes)}) VALUES ({placeholders})", tuple(valores))
+
+    return redirect(f"/dados?tabelaSel={tabela}")
+
+@app.route("/atualizar", methods=["POST"])
+def atualizar():
+    tabela = request.form.get("tabela", "")
+    idOriginal = request.form.get("idSel2", "").strip()
+    if not tabela_valida(tabela) or not idOriginal.isdigit():
+        return redirect("/dados")
+
+    campos = []
+    valores = []
+    for coluna in colunas_tabela(tabela):
+        if coluna == "id" or coluna not in request.form:
+            continue
+        valor = request.form.get(coluna, "").strip()
+        campos.append(f"`{coluna}` = %s")
+        valores.append(valor if valor != "" else None)
+
+    if campos:
+        valores.append(idOriginal)
+        query(f"UPDATE `{tabela}` SET {','.join(campos)} WHERE id = %s", tuple(valores))
+
+    return redirect(f"/dados?tabelaSel={tabela}&idSel={idOriginal}")
 
 if __name__ == '__main__':
     app.run(debug=True)
