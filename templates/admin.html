@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>EcoRent - Administração</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   </head>
   <body>
     <nav>
@@ -20,6 +20,14 @@
       <div class="admin-topo">
         <h1>Gestão da Frota</h1>
         <a href="/dados?tabelaSel=veiculo&idSel=novo" class="btn-primario">+ Adicionar Veículo</a>
+      </div>
+
+      <div>
+        <form action="/importar_xml" method="POST" enctype="multipart/form-data">
+          <input type="file" name="xml" accept=".xml" required />
+          <button type="submit">Importar XML</button>
+        </form>
+        <a href="/exportar_xml">Exportar XML</a>
       </div>
 
       <form action="/admin" method="GET" class="barra-pesquisa">

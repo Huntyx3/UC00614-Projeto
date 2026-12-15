@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, Response
 import xml.etree.ElementTree as ET
 import mysql.connector
 from mysql.connector import Error
@@ -30,6 +30,8 @@ def query(sql, params=None):
     #cursor.close()
     return resultados
 
+# --- Código não utilizado (mantido como comentário) ---
+'''
 def insert(tableName, cols, values):
     conn = get_connect("ROOT", ROOT_PW)
     try:
@@ -83,6 +85,7 @@ def lerXML(ficheiro):
         veiculos.append(veiculo)
 
     return veiculos
+'''
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 DB_PATH = os.path.join(BASE_DIR, 'ecofrota.db')
@@ -149,15 +152,55 @@ def contactos ():
 
 @app.route("/admin")
 def admin():
-    veiculos = query("""
-        SELECT v.id, ma.nome_marca AS marca, mo.nome_modelo AS modelo,
-               mo.autonomia, v.matricula, v.disponibilidade, v.bateria, v.imagem
-        FROM veiculo v
-        JOIN modelo mo ON mo.id = v.id_modelo
-        JOIN marca  ma ON ma.id = mo.id_marca
-        ORDER BY v.id
-    """)
+# obter texto no input field "pesquisa"
+    pesquisa = request.args.get('pesquisa', "").lower().split()
+    disponivelFiltro = request.args.get("disponiveis")
+    
+
+    sql = """
+        SELECT
+            v.id,
+            ma.nome_marca AS marca,
+            mo.nome_modelo AS modelo,
+            mo.autonomia,
+            mo.potencia,
+            v.cor,
+            v.disponibilidade,
+            v.bateria,
+            v.bateria_saude,
+            v.matricula,
+            v.imagem
+            FROM veiculo v
+            INNER JOIN modelo mo
+            ON v.id_modelo = mo.id
+            INNER JOIN marca ma
+            ON mo.id_marca = ma.id
+        """
+
+    condicoes = []
+    valores = []
+ 
+    for palavra in pesquisa:
+        condicoes.append(
+            "LOWER(CONCAT(ma.nome_marca, ' ', mo.nome_modelo)) LIKE %s"
+        )
+        valores.append("%" + palavra + "%")
+ 
+    if disponivelFiltro:
+            condicoes.append("v.disponibilidade = %s")
+            valores.append("Disponível")
+ 
+    if condicoes:
+        sql += " WHERE " + " AND ".join(condicoes)
+ 
+    sql += " ORDER BY v.id"
+ 
+    veiculos = query(sql, tuple(valores))
     return render_template("admin.html", frota=veiculos)
+
+@app.route("/admin/logout")
+def admin_logout():
+    return redirect("/")
 
 def tabela_valida(tabela):
     return bool(query(
@@ -230,6 +273,138 @@ def atualizar():
         query(f"UPDATE `{tabela}` SET {','.join(campos)} WHERE id = %s", tuple(valores))
 
     return redirect(f"/dados?tabelaSel={tabela}&idSel={idOriginal}")
+
+def texto_xml(item, tag):
+    valor = item.findtext(tag)
+    return valor.strip() if valor is not None and valor.strip() != "" else None
+
+@app.route("/importar_xml", methods=["POST"])
+def importar_xml():
+    ficheiro = request.files.get("xml")
+    if ficheiro is None:
+        return redirect("/admin")
+
+    try:
+        root = ET.fromstring(ficheiro.read())
+    except ET.ParseError:
+        return redirect("/admin")
+
+    camposModelo = [
+        "ano_lancamento", "numero_lugares", "numero_portas", "autonomia",
+        "potencia", "peso", "comprimento", "largura",
+    ]
+    disponibilidades = {
+        "Em aluguer": "Alugado",
+        "A carregar": "Em carregamento",
+        "Em manutenção": "Manutenção",
+    }
+
+    for item in root.findall("veiculo"):
+        marca = texto_xml(item, "marca")
+        modelo = texto_xml(item, "modelo")
+        cor = texto_xml(item, "cor")
+        disponibilidade = texto_xml(item, "disponibilidade")
+        bateria = texto_xml(item, "bateria")
+        matricula = texto_xml(item, "matricula")
+        valoresModelo = [texto_xml(item, campo) for campo in camposModelo]
+
+        if not marca or not modelo or not cor or not disponibilidade or not bateria or not matricula:
+            continue
+        if any(valor is None for valor in valoresModelo):
+            continue
+
+        disponibilidade = disponibilidades.get(disponibilidade, disponibilidade)
+
+        marcas = query("SELECT id FROM marca WHERE nome_marca = %s", (marca,))
+        if marcas:
+            idMarca = marcas[0]["id"]
+        else:
+            query("INSERT INTO marca (nome_marca) VALUES (%s)", (marca,))
+            idMarca = query("SELECT id FROM marca WHERE nome_marca = %s", (marca,))[0]["id"]
+
+        modelos = query(
+            "SELECT id FROM modelo WHERE nome_modelo = %s AND id_marca = %s",
+            (modelo, idMarca),
+        )
+        if modelos:
+            idModelo = modelos[0]["id"]
+            query(
+                "UPDATE modelo SET ano_lancamento=%s, numero_lugares=%s, numero_portas=%s, "
+                "autonomia=%s, potencia=%s, peso=%s, comprimento=%s, largura=%s WHERE id=%s",
+                tuple(valoresModelo) + (idModelo,),
+            )
+        else:
+            query(
+                "INSERT INTO modelo (id_marca, nome_modelo, ano_lancamento, numero_lugares, "
+                "numero_portas, autonomia, potencia, peso, comprimento, largura) "
+                "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                (idMarca, modelo, *valoresModelo),
+            )
+            idModelo = query(
+                "SELECT id FROM modelo WHERE nome_modelo = %s AND id_marca = %s",
+                (modelo, idMarca),
+            )[0]["id"]
+
+        valoresVeiculo = (
+            idModelo,
+            cor,
+            disponibilidade,
+            bateria,
+            texto_xml(item, "bateria_saude"),
+            matricula,
+            texto_xml(item, "imagem"),
+        )
+        veiculos = query("SELECT id FROM veiculo WHERE matricula = %s", (matricula,))
+        if veiculos:
+            query(
+                "UPDATE veiculo SET id_modelo=%s, cor=%s, disponibilidade=%s, bateria=%s, "
+                "bateria_saude=%s, matricula=%s, imagem=%s WHERE id=%s",
+                valoresVeiculo + (veiculos[0]["id"],),
+            )
+        else:
+            query(
+                "INSERT INTO veiculo (id_modelo, cor, disponibilidade, bateria, "
+                "bateria_saude, matricula, imagem) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                valoresVeiculo,
+            )
+
+    return redirect("/admin")
+
+@app.route("/exportar_xml")
+def exportar_xml():
+    veiculos = query("""
+        SELECT
+            ma.nome_marca AS marca,
+            mo.nome_modelo AS modelo,
+            mo.ano_lancamento, mo.numero_lugares, mo.numero_portas,
+            mo.autonomia, mo.potencia, mo.peso, mo.comprimento, mo.largura,
+            v.cor, v.disponibilidade, v.bateria, v.bateria_saude,
+            v.matricula, v.imagem
+        FROM veiculo v
+        JOIN modelo mo ON mo.id = v.id_modelo
+        JOIN marca ma ON ma.id = mo.id_marca
+        ORDER BY v.id
+    """)
+
+    campos = [
+        "marca", "modelo", "ano_lancamento", "numero_lugares", "numero_portas",
+        "autonomia", "potencia", "peso", "comprimento", "largura",
+        "cor", "disponibilidade", "bateria", "bateria_saude", "matricula", "imagem",
+    ]
+    root = ET.Element("frota")
+    for linha in veiculos:
+        item = ET.SubElement(root, "veiculo")
+        for campo in campos:
+            valor = linha.get(campo)
+            ET.SubElement(item, campo).text = "" if valor is None else str(valor)
+
+    ET.indent(root, space="    ")
+    xml = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    return Response(
+        xml,
+        mimetype="application/xml",
+        headers={"Content-Disposition": "attachment; filename=frota.xml"},
+    )
 
 if __name__ == '__main__':
     app.run(debug=True)

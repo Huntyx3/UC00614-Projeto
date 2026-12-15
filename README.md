@@ -2,57 +2,122 @@
 
 ## Autores: Ana Fundo (8095820), Marcelo Gonçalves (8448175), Nuno Fontes (6742840)
 
-## Data: 13/11/2026 a 25/11/2026
+## Data: 2026-12-15
 
 ## 📋 Descrição Geral
 
-Plataforma web desenvolvida no âmbito do trabalho prático do módulo **UC00614** (Grupo 1 — Gestão de Frota de Veículos Elétricos), concebida para consolidar competências em desenvolvimento web, estruturação de dados e programação backend num ciclo de desenvolvimento de ~10 horas.
+Plataforma web desenvolvida no âmbito do trabalho prático do módulo **UC00614** (Grupo 1 — Gestão de Frota de Veículos Elétricos).
 
-A aplicação simula o portal de monitorização e catálogo da **EcoRent** (empresa fictícia de rent-a-car sustentável sediada na Guarda). O sistema lê os dados dos veículos de um ficheiro **XML** estruturado, valida os valores da bateria, permite filtragem combinada (por marca/modelo e disponibilidade) e apresenta barras de progresso visuais para o estado da bateria de cada viatura.
+A aplicação simula o portal de monitorização e gestão da **EcoRent** (empresa fictícia de rent-a-car sustentável sediada na Guarda). A arquitetura assenta em três camadas:
 
----
+1. **Apresentação:** HTML5, CSS3 e templates Jinja2.
+2. **Lógica de integração:** Python + Flask (`app.py`), responsável pelo routing, filtros SQL e regras de negócio.
+3. **Persistência:** MySQL (`db_ecofrota`), com 5 tabelas relacionadas: `marca`, `modelo`, `veiculo`, `posto_carregamento` e `carregamento`.
 
-## 🛠️ Tecnologias, Versões e Ferramentas
-
-- **Linguagem:** Python 3 (desenvolvido em Python 3.14)
-- **Tecnologias Web e Dados:**
-  - **HTML5:** Estruturação semântica das páginas (`index.html`, `frota.html` e `contactos.html`) com motor de templates **Jinja2**.
-  - **CSS3:** Estilização responsiva em grelha (*CSS Grid* e *Flexbox*) e renderização das barras visuais de nível de bateria.
-  - **XML:** Armazenamento estruturado dos 10 registos da frota (`frota.xml`), cujos nós são ID, marca, modelo, autonomia, nível de bateria, disponibilidade e imagem associada.
-- **Bibliotecas e Módulos Python:**
-  - **`Flask` (v3+):** Micro-framework web utilizado para configurar o servidor local, gerir o roteamento entre páginas (`/` e rotas secundárias), capturar parâmetros de pesquisa via URL (`request.args`) e injetar os dados processados nos templates HTML (`render_template`).
-  - **`Waitress`:** Servidor WSGI (*Web Server Gateway Interface*) utilizado para servir a aplicação Flask em ambiente de produção, permitindo a integração e o encaminhamento de pedidos (*Reverse Proxy*) com o **Apache Server**.
-  - **`xml.etree.ElementTree` (Biblioteca nativa do Python):** Módulo responsável por abrir, percorrer (*parse*) e extrair os nós do ficheiro `frota.xml`, convertendo-os em estruturas de dados Python (listas de dicionários).
-- **Ambiente / Servidor:** Ambiente Virtual Python (`venv`), Servidor WSGI **Waitress** integrado com **Apache HTTP Server**(`http://127.0.0.1:8080`), Servidor Localhost Flask (`http://127.0.0.1:5000`) e Git/GitHub.
+A plataforma permite consultar e filtrar a frota, gerir dados através de formulários (`INSERT`/`UPDATE`), importar veículos de um ficheiro XML e exportar os dados da base de dados para XML.
 
 ---
 
-## 📅 Histórico de Versões e Datas
+## 🛠️ Tecnologias e Ferramentas
 
-| Versão | Data | Descrição / Alterações Efetuadas |
+- **Linguagem:** Python 3.14
+- **Backend:** Flask 3.1.3
+- **Motor de templates:** Jinja2
+- **Base de dados:** MySQL, com `mysql-connector-python`
+- **Servidor WSGI:** Waitress (`wsgi.py`, porta `8080`)
+- **Frontend:** HTML5 e CSS3 (`static/css/style.css`)
+- **XML:** `xml.etree.ElementTree` (biblioteca nativa do Python)
+- **Controlo de versões:** Git/GitHub
+
+As dependências Python estão listadas em `requirements.txt`.
+
+---
+
+## 🗄️ Base de Dados
+
+O script completo de criação e povoamento está em `basedados.sql`:
+
+- cria a base de dados `db_ecofrota`;
+- cria as tabelas com chaves primárias, estrangeiras e restrições (`CHECK`, `ENUM`, `UNIQUE`);
+- insere 10 registos em cada tabela.
+
+Para carregar a base de dados:
+
+```bash
+mysql -u root < basedados.sql
+```
+
+As credenciais de ligação ao MySQL estão em `credenciais.py`.
+
+---
+
+## 🔗 Rotas da Aplicação
+
+| Rota | Método | Descrição |
 | :--- | :--- | :--- |
-| **v1.0.0** | 2026-11-25 | Lançamento da plataforma web funcional da EcoRent: leitura e validação do `frota.xml` via `ElementTree`, 3 páginas interligadas (`index.html`, `frota.html`, `contactos.html`), filtros combinados (pesquisa por marca/modelo e *checkbox* de disponibilidade), imagens por veículo e barras visuais de bateria em CSS3. |
+| `/` | GET | Página inicial EcoRent |
+| `/frota` | GET | Catálogo de veículos com pesquisa por marca/modelo e filtro de disponibilidade |
+| `/contactos` | GET | Página de contactos e localização |
+| `/admin` | GET | Página de administração da frota, com importação/exportação XML |
+| `/dados` | GET | Gestão genérica de dados: seleção de tabela e registo |
+| `/inserir` | POST | Inserir novo registo na tabela selecionada |
+| `/atualizar` | POST | Atualizar registo existente pelo `id` |
+| `/importar_xml` | POST | Ler ficheiro XML e inserir/atualizar dados no MySQL |
+| `/exportar_xml` | GET | Consultar a BD e descarregar ficheiro XML atualizado (`frota.xml`) |
+| `/admin/logout` | GET | Redirecionar para a página inicial |
+
+As consultas de leitura usam `SELECT` com `JOIN` e filtros SQL parametrizados (`WHERE`/`LIKE` com `%s`).
+
+---
+
+## 📄 XML
+
+- **Importação:** `POST /importar_xml` lê um ficheiro XML com `ElementTree`, cria/atualiza marcas, modelos e veículos (identificando o veículo pela matrícula) e converte estados antigos de disponibilidade para os valores do `ENUM`.
+- **Exportação:** `GET /exportar_xml` consulta `veiculo`, `modelo` e `marca` através de `JOIN`, gera o XML com `ElementTree` e devolve o download do ficheiro.
+- **Exemplo de estrutura:** `static/xml/dados_exemplo.xml`.
+- O ficheiro `frota.xml` na raiz contém um exemplo no mesmo formato completo.
 
 ---
 
 ## 📂 Estrutura do Repositório
 
-Organização atual dos ficheiros e pastas do projeto:
-
 ```text
 /UC00614-Projeto/
+├── 📁 docs/
+│   ├── arquitetura_modelos_1.vsdx
+│   ├── arquitetura_modelos_2.vsdx
+│   ├── diagrama_casos_uso.pdf
+│   ├── diagrama_mer.pdf
+│   ├── diagrama_sequencia.pdf
+│   ├── diagrama_sequencia_1.png
+│   └── diagrama_sequencia_2.png
 ├── 📁 static/
-│   ├── 📁 assets/          # Imagens dos veículos elétricos (.png)
-│   └── 📄 style.css        # Folha de estilos CSS3 da plataforma
+│   ├── 📁 assets/              # Imagens dos veículos (.png)
+│   ├── 📁 css/
+│   │   └── style.css           # Folha de estilos CSS3
+│   └── 📁 xml/
+│       └── dados_exemplo.xml   # Exemplo de XML completo para importação
 ├── 📁 templates/
-│   ├── 📄 contactos.html   # Página de contactos e localização (Guarda)
-│   ├── 📄 frota.html       # Catálogo interativo e monitorização da frota
-│   └── 📄 index.html       # Página inicial (Homepage) da EcoRent
-├── 📁 venv/                # Ambiente virtual Python (local)
-├── 📄 .gitattributes       # Configurações de atributos do Git
-├── 📄 .gitignore           # Ficheiros e pastas ignorados no controlo de versões
-├── 📄 app.py               # Servidor Flask, rotas, filtros e leitura/validação do XML
-├── 📄 frota.xml            # Base de dados estruturada em XML com os registos da frota
-├── 📄 wsgi.py              # Ficheiro que indica ao waitress que deve fazer o reverse proxy para o local host:8080
-├── 📄 run.bat              # Ficheiro para correr automaticamente o ficheiro wsgi.py, inicializando o servidor wsgi
-└── 📄 README.md            # Documentação técnica do projeto
+│   ├── admin.html              # Administração da frota
+│   ├── contactos.html          # Contactos e localização
+│   ├── dados.html              # Gestão de dados (inserir/atualizar)
+│   ├── frota.html              # Catálogo de veículos
+│   └── index.html              # Página inicial
+├── 📁 venv/                    # Ambiente virtual Python (local)
+├── app.py                      # Aplicação Flask, rotas, SQL e XML
+├── basedados.sql               # Script SQL (DDL + DML)
+├── credenciais.py              # Credenciais de ligação ao MySQL(.gitignore)
+├── requirements.txt            # Dependências Python
+├── run.bat                     # Arranque do servidor WSGI em Windows
+├── wsgi.py                     # Servidor Waitress
+└── README.md                   # Documentação do projeto
+```
+
+---
+
+## 📅 Histórico de Versões
+
+| Versão | Data | Descrição / Alterações Efetuadas |
+| :--- | :--- | :--- |
+| **v1.0.0** | 2026-11-25 | Plataforma web inicial: leitura do `frota.xml`, página inicial, catálogo com filtros e contactos. |
+| **v2.0.0** | 2026-12-15 | Integração com MySQL: modelo relacional com 5 tabelas, script `basedados.sql`, pesquisa SQL parametrizada, gestão de dados (`/dados`), administração (`/admin`), importação XML → MySQL e exportação MySQL → XML. |
