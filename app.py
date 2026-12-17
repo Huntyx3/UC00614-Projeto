@@ -87,7 +87,6 @@ def lerXML(ficheiro):
 '''
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-DB_PATH = os.path.join(BASE_DIR, 'ecofrota.db')
 
 # render_template gerar o html baseado no template
 app = Flask(__name__, static_folder = os.path.join(BASE_DIR, "static"), template_folder = os.path.join(BASE_DIR, "templates"))
