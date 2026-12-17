@@ -3,7 +3,6 @@ import xml.etree.ElementTree as ET
 import mysql.connector
 from mysql.connector import Error
 import os
-import unicodedata
 from credenciais import ROOT, ROOT_PW
 
 
@@ -98,7 +97,7 @@ def index ():
 
 @app.route("/frota")
 def frota ():
-      # obter texto no input field "pesquisa"
+    # obter texto no input field "pesquisa"
     pesquisa = request.args.get('pesquisa', "").lower().split()
     disponivelFiltro = request.args.get("disponiveis")
     
@@ -125,22 +124,22 @@ def frota ():
 
     condicoes = []
     valores = []
- 
+
     for palavra in pesquisa:
         condicoes.append(
-            "LOWER(CONCAT(ma.nome_marca, ' ', mo.nome_modelo)) LIKE %s"
+            "CONCAT(ma.nome_marca, ' ', mo.nome_modelo) LIKE %s"
         )
         valores.append("%" + palavra + "%")
- 
+
     if disponivelFiltro:
             condicoes.append("v.disponibilidade = %s")
             valores.append("Disponível")
- 
+
     if condicoes:
         sql += " WHERE " + " AND ".join(condicoes)
- 
+
     sql += " ORDER BY v.id"
- 
+
     veiculos = query(sql, tuple(valores))
 
 
@@ -152,7 +151,7 @@ def contactos ():
 
 @app.route("/admin")
 def admin():
-# obter texto no input field "pesquisa"
+    # obter texto no input field "pesquisa"
     pesquisa = request.args.get('pesquisa', "").lower().split()
     disponivelFiltro = request.args.get("disponiveis")
     
@@ -179,22 +178,22 @@ def admin():
 
     condicoes = []
     valores = []
- 
+
     for palavra in pesquisa:
         condicoes.append(
-            "LOWER(CONCAT(ma.nome_marca, ' ', mo.nome_modelo)) LIKE %s"
+            "CONCAT(ma.nome_marca, ' ', mo.nome_modelo) LIKE %s"
         )
-        valores.append("%" + palavra + "%")
- 
+        valores.append(f"%{palavra}%")
+
     if disponivelFiltro:
             condicoes.append("v.disponibilidade = %s")
             valores.append("Disponível")
- 
+
     if condicoes:
         sql += " WHERE " + " AND ".join(condicoes)
- 
+
     sql += " ORDER BY v.id"
- 
+
     veiculos = query(sql, tuple(valores))
     return render_template("admin.html", frota=veiculos)
 
@@ -215,18 +214,18 @@ def colunas_tabela(tabela):
 def dados():
     tabelas = query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'db_ecofrota'")
     tabela = request.args.get('tabelaSel', '')
-    template = []
+    colunas = []
     idsExistentes = []
     resultados = []
 
     if tabela_valida(tabela):
-        template = query(f"SELECT * FROM `{tabela}` LIMIT 1")
+        colunas = colunas_tabela(tabela)
         id = request.args.get('idSel', '')
         idsExistentes = query(f"SELECT id FROM `{tabela}` ORDER BY id")
         if id.isdigit():
             resultados = query(f"SELECT * FROM `{tabela}` WHERE id = %s", (id,))
 
-    return render_template("dados.html", tabelas = tabelas, template = template,
+    return render_template("dados.html", tabelas = tabelas, colunas = colunas,
         resultados = resultados, idsExistentes = idsExistentes)
 
 @app.route("/inserir", methods=["POST"])
@@ -238,8 +237,6 @@ def inserir():
     nomes = []
     valores = []
     for coluna in colunas_tabela(tabela):
-        if coluna == "id":
-            continue
         valor = request.form.get(coluna, "").strip()
         if valor == "":
             continue
@@ -262,7 +259,7 @@ def atualizar():
     campos = []
     valores = []
     for coluna in colunas_tabela(tabela):
-        if coluna == "id" or coluna not in request.form:
+        if coluna not in request.form:
             continue
         valor = request.form.get(coluna, "").strip()
         campos.append(f"`{coluna}` = %s")
@@ -293,11 +290,6 @@ def importar_xml():
         "ano_lancamento", "numero_lugares", "numero_portas", "autonomia",
         "potencia", "peso", "comprimento", "largura",
     ]
-    disponibilidades = {
-        "Em aluguer": "Alugado",
-        "A carregar": "Em carregamento",
-        "Em manutenção": "Manutenção",
-    }
 
     for item in root.findall("veiculo"):
         marca = texto_xml(item, "marca")
@@ -312,8 +304,6 @@ def importar_xml():
             continue
         if any(valor is None for valor in valoresModelo):
             continue
-
-        disponibilidade = disponibilidades.get(disponibilidade, disponibilidade)
 
         marcas = query("SELECT id FROM marca WHERE nome_marca = %s", (marca,))
         if marcas:

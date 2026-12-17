@@ -30,7 +30,7 @@
         </option>
         {% endfor %} {% endfor %}
       </select>
-      {% if template %}
+      {% if colunas %}
         <select id="idSel" name="idSel" onchange="this.form.submit()" required >
           <option value="">Selecione um id</option>
           {% for row in idsExistentes %}
@@ -44,10 +44,10 @@
         </select>
       {% endif %}
     </form>
-    {% if request.args.get('idSel') == "novo" %}
+    {% if request.args.get('idSel') == "novo" and request.args.get('tabelaSel') %}
       <form action="/inserir" method="POST">
         <input type="hidden" name="tabelaSel" value="{{ request.args.get('tabelaSel') }}" />
-        {% for column in template[0].keys() %}
+        {% for column in colunas %}
           <label for="{{ column }}">{{ column }}</label>
           <input
             type="text"
