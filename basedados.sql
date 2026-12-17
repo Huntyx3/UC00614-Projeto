@@ -5,56 +5,57 @@ DEFAULT COLLATE utf8mb4_0900_ai_ci;
 use db_ecofrota;
 
 create table marca(
-    id TINYINT unsigned primary key auto_increment,
-    nome_marca VARCHAR(20) not null UNIQUE
+    id TINYINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    nome_marca VARCHAR(20) NOT NULL UNIQUE
 );
 
 CREATE TABLE modelo (
-    id SMALLINT unsigned primary key auto_increment,
-    id_marca TINYINT unsigned,
-    nome_modelo VARCHAR(50) not null,
-    ano_lancamento YEAR not null,
-    numero_lugares TINYINT unsigned not null,
-    numero_portas TINYINT unsigned not null,
-    autonomia SMALLINT unsigned not null,
-    potencia SMALLINT unsigned not null,
-    peso SMALLINT unsigned not null,
-    comprimento SMALLINT unsigned not null,
-    largura SMALLINT unsigned not null,
-    FOREIGN KEY (id_marca) REFERENCES marca(id) on delete set null
+    id SMALLINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    id_marca TINYINT UNSIGNED NOT NULL,
+    nome_modelo VARCHAR(50) NOT NULL,
+    ano_lancamento YEAR NOT NULL,
+    numero_lugares TINYINT UNSIGNED NOT NULL,
+    numero_portas TINYINT UNSIGNED NOT NULL,
+    autonomia SMALLINT UNSIGNED NOT NULL,
+    potencia SMALLINT UNSIGNED NOT NULL,
+    peso SMALLINT UNSIGNED NOT NULL,
+    comprimento SMALLINT UNSIGNED NOT NULL,
+    largura SMALLINT UNSIGNED NOT NULL,
+    UNIQUE (nome_modelo, ano_lancamento),
+    FOREIGN KEY (id_marca) REFERENCES marca(id) ON DELETE RESTRICT
 );
     
 CREATE TABLE veiculo (
-    id SMALLINT unsigned primary key AUTO_INCREMENT,
-    id_modelo SMALLINT unsigned,
+    id SMALLINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    id_modelo SMALLINT UNSIGNED NOT NULL,
     cor ENUM('Branco', 'Preto', 'Cinzento', 'Vermelho', 'Azul', 'Verde', 'Turquesa') NOT NULL,
     disponibilidade ENUM('Disponível', 'Alugado', 'Manutenção', 'Em carregamento') DEFAULT 'Disponível' NOT NULL,
-    bateria TINYINT unsigned NOT NULL,
-    bateria_saude TINYINT unsigned,
+    bateria TINYINT UNSIGNED NOT NULL,
+    bateria_saude TINYINT UNSIGNED,
     matricula CHAR(6) UNIQUE NOT NULL,
     imagem VARCHAR(30),
-    FOREIGN KEY (id_modelo) REFERENCES modelo(id) on delete set null,
+    FOREIGN KEY (id_modelo) REFERENCES modelo(id) ON DELETE RESTRICT,
     CHECK (bateria BETWEEN 0 AND 100),
     CHECK (bateria_saude BETWEEN 0 AND 100)
 );
     
 CREATE TABLE posto_carregamento (
-    id TINYINT unsigned primary key AUTO_INCREMENT,
-    ritmo_carregamento SMALLINT unsigned NOT NULL,
+    id TINYINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    ritmo_carregamento SMALLINT UNSIGNED NOT NULL,
     estado ENUM('Disponível', 'Ocupado', 'Manutenção') DEFAULT 'Disponível'
 );
     
 CREATE TABLE carregamento (
-    id INT unsigned PRIMARY KEY AUTO_INCREMENT,
-    id_veiculo SMALLINT unsigned,
-    id_posto_carregamento TINYINT unsigned,
+    id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    id_veiculo SMALLINT UNSIGNED,
+    id_posto_carregamento TINYINT UNSIGNED,
     data_inicio DATETIME NOT NULL,
     data_fim DATETIME,
-    bateria_inicial TINYINT unsigned NOT NULL,
-    bateria_final TINYINT unsigned,
-    energia_carregada SMALLINT unsigned,
-    FOREIGN KEY (id_veiculo) REFERENCES veiculo(id) on delete set null,
-	FOREIGN KEY (id_posto_carregamento) REFERENCES posto_carregamento(id) on delete set null,
+    bateria_inicial TINYINT UNSIGNED NOT NULL,
+    bateria_final TINYINT UNSIGNED,
+    energia_carregada SMALLINT UNSIGNED,
+    FOREIGN KEY (id_veiculo) REFERENCES veiculo(id) ON DELETE SET NULL,
+	FOREIGN KEY (id_posto_carregamento) REFERENCES posto_carregamento(id) ON DELETE SET NULL,
 	CHECK (bateria_inicial BETWEEN 0 AND 100),
 	CHECK (bateria_final BETWEEN 0 AND 100),
 	CHECK (data_fim > data_inicio)

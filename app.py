@@ -16,8 +16,8 @@ def get_connect(user, password):
 
 def query(sql, params=None):
     resultados = []
-    conn = get_connect(ROOT, ROOT_PW)
     try:
+        conn = get_connect(ROOT, ROOT_PW)
         with conn.cursor(dictionary=True) as cursor:
             cursor.execute(sql, params or ())
             resultados = cursor.fetchall() if cursor.with_rows else []
@@ -26,7 +26,6 @@ def query(sql, params=None):
         print(f"Erro ao inserir os dados: {e}")
     finally:
         conn.close()
-    #cursor.close()
     return resultados
 
 # --- Código não utilizado (mantido como comentário) ---
