@@ -37,9 +37,9 @@ def insert(tableName, cols, values):
         with conn.cursor() as cursor:
             placeholders = ",".join(" %s" for _ in values)
             if isinstance(values, list):
-                cursor.executemany(f"Insert into {tableName}({",".join(cols)}) VALUES ({placeholders})", values)
+                cursor.executemany(f"Insert into `{tableName}` ({",".join(cols)}) VALUES ({placeholders})", values)
             else:
-                cursor.execute(f"Insert into {tableName}({",".join(cols)}) VALUES ({placeholders})", values)
+                cursor.execute(f"Insert into `{tableName}` ({",".join(cols)}) VALUES ({placeholders})", values)
             id = cursor.lastrowid
             count = cursor.rowcount
             conn.commit()

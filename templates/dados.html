@@ -46,7 +46,7 @@
     </form>
     {% if request.args.get('idSel') == "novo" and request.args.get('tabelaSel') %}
       <form action="/inserir" method="POST">
-        <input type="hidden" name="tabelaSel" value="{{ request.args.get('tabelaSel') }}" />
+        <input type="hidden" name="tabelaSel" value="{{ request.args.get('tabelaSel') }}" readonly />
         {% for column in colunas %}
           <label for="{{ column }}">{{ column }}</label>
           <input
@@ -61,17 +61,15 @@
     {% endif %}
     {% if resultados %}
       <form action="/atualizar" method="POST">
-        <label for="tabela">Tabela:</label>
         <input
-              type="text"
+              type="hidden"
               id="tabela"
               name="tabela"
               value="{{ request.args.get('tabelaSel') }}"
               readonly
             />
-        <label for="idSel2">Id Selecionado:</label>
         <input
-              type="text"
+              type="hidden"
               id="idSel2"
               name="idSel2"
               value="{{ request.args.get('idSel') }}"
