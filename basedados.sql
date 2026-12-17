@@ -6,7 +6,7 @@ use db_ecofrota;
 
 create table marca(
     id TINYINT unsigned primary key auto_increment,
-    nome_marca VARCHAR(20) not null
+    nome_marca VARCHAR(20) not null UNIQUE
 );
 
 CREATE TABLE modelo (
